@@ -1,0 +1,65 @@
+package config
+
+import (
+	"errors"
+	"os"
+	"time"
+)
+
+type Config struct {
+	DB  *DB
+	App *App
+}
+
+type App struct {
+	Name            string
+	Port            string
+	ShutdownTimeout time.Duration
+}
+
+type DB struct {
+	Name     string
+	Host     string
+	Port     string
+	Password string
+	Username string
+}
+
+func Load() (*Config, error) {
+	var errs []error
+
+	cfg := &Config{
+		DB: &DB{
+			Name:     getEnv("DB_NAME", "postgres"),
+			Host:     getEnv("DB_HOST", "localhost"),
+			Port:     getEnv("DB_PORT", "5432"),
+			Password: getEnv("DB_PASSWORD", "password"),
+			Username: getEnv("DB_USERNAME", "user"),
+		},
+	}
+
+	timeout, err := time.ParseDuration(getEnv("APP_TIMEOUT_DURATION", "30s"))
+	if err != nil {
+		errs = append(errs, err)
+	}
+
+	cfg.App = &App{
+		Name:            getEnv("APP_NAME", "GoGram"),
+		Port:            getEnv("APP_PORT", "8080"),
+		ShutdownTimeout: timeout,
+	}
+
+	if err := errors.Join(errs...); err != nil {
+		return &Config{}, err
+	}
+
+	return cfg, nil
+}
+
+func getEnv(key, fallback string) string {
+	if v, ok := os.LookupEnv(key); ok {
+		return v
+	}
+
+	return fallback
+}
