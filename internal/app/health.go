@@ -1,0 +1,29 @@
+package app
+
+import (
+	"context"
+	"net/http"
+	"time"
+)
+
+type pinger interface {
+	Ping(ctx context.Context) error
+}
+
+// check db connection
+// check http server is run
+func healthHandler(db pinger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+
+		w.Header().Set("Content-Type", "application/json")
+
+		if err := db.Ping(ctx); err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"status": "db_unavailable"}`))
+		}
+
+		_, _ = w.Write([]byte(`{"status": "ok"}`))
+	}
+}

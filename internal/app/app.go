@@ -1,0 +1,55 @@
+package app
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/dorsone/gogram/internal/config"
+	"github.com/dorsone/gogram/internal/platform/postgres"
+)
+
+func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
+	pool, err := postgres.Connect(ctx)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	log.Info("connected to postgres")
+
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /__health", healthHandler(pool))
+
+	srv := &http.Server{
+		Addr:              cfg.App.Host + ":" + cfg.App.Port,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	errCh := make(chan error, 1)
+	go func() {
+		log.Info("http server started", "addr", cfg.App.Host+":"+cfg.App.Port)
+		if err := srv.ListenAndServe(); err != nil {
+			errCh <- err
+		}
+	}()
+
+	select {
+	case <-ctx.Done():
+		log.Info("shutdown signal received")
+	case err := <-errCh:
+		return fmt.Errorf("http server: %w", err)
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), cfg.App.ShutdownTimeout)
+	defer cancel()
+
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		return fmt.Errorf("graceful shutdown: %w", err)
+	}
+	log.Info("server stopped gracefully")
+	return nil
+}

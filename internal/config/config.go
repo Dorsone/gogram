@@ -14,6 +14,7 @@ type Config struct {
 type App struct {
 	Name            string
 	Port            string
+	Host            string
 	ShutdownTimeout time.Duration
 }
 
@@ -46,6 +47,7 @@ func Load() (*Config, error) {
 	cfg.App = &App{
 		Name:            getEnv("APP_NAME", "GoGram"),
 		Port:            getEnv("APP_PORT", "8080"),
+		Host:            getEnv("APP_HOST", "localhost"),
 		ShutdownTimeout: timeout,
 	}
 

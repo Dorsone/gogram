@@ -12,3 +12,5 @@ db-up:
 
 db-down:
 	migrate -database postgres://$(DB_USERNAME):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable -path sql/migrations down
+run-api:
+	go run ./cmd/api
