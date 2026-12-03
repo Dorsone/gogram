@@ -11,6 +11,10 @@ import (
 	"github.com/dorsone/gogram/internal/app"
 	"github.com/dorsone/gogram/internal/config"
 )
+var (
+    version   = "dev"
+    buildTime = "unknown"
+)
 
 func main() {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
@@ -30,7 +34,12 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	info := app.BuildInfo{
+		Version:   version,
+		BuildTime: buildTime,
+	}
+
 	fmt.Println("dasadsdasasd")
-	return app.Run(ctx, cfg, log)
+	return app.Run(ctx, cfg, log, info)
 
 }
