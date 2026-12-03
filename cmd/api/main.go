@@ -11,6 +11,10 @@ import (
 	"syscall"
 	"time"
 )
+var (
+    version   = "dev"
+    buildTime = "unknown"
+)
 
 func main() {
 
@@ -56,6 +60,11 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	return app.Run(ctx, cfg, log)
+	info := app.BuildInfo{
+		Version:   version,
+		BuildTime: buildTime,
+	}
+
+	return app.Run(ctx, cfg, log, info)
 
 }
