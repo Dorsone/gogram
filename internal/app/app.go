@@ -21,7 +21,8 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /__health", healthHandler(pool))
+	mux.HandleFunc("GET /health/ready", readyHandler(pool))
+	mux.HandleFunc("GET /health/live", liveHandler)
 
 	srv := &http.Server{
 		Addr:              cfg.App.Host + ":" + cfg.App.Port,
