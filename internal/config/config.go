@@ -2,13 +2,15 @@ package config
 
 import (
 	"errors"
+	"fmt"
+	"log/slog"
 	"os"
 	"time"
 )
 
 type Config struct {
-	DB  *DB
-	App *App
+	DB       *DB
+	App      *App
 }
 
 type App struct {
@@ -16,6 +18,7 @@ type App struct {
 	Port            string
 	Host            string
 	ShutdownTimeout time.Duration
+	LogLevel        slog.Level
 }
 
 type DB struct {
@@ -26,8 +29,17 @@ type DB struct {
 	Username string
 }
 
+
+
 func Load() (*Config, error) {
 	var errs []error
+	var level slog.Level
+
+	logLevel := getEnv("LOG_LEVEL", "info")
+
+	if err := level.UnmarshalText([]byte(logLevel)); err != nil {
+		errs = append(errs, fmt.Errorf("invalid LOG_LEVEL: %w", err))
+	}
 
 	cfg := &Config{
 		DB: &DB{
@@ -48,6 +60,7 @@ func Load() (*Config, error) {
 		Name:            getEnv("APP_NAME", "GoGram"),
 		Port:            getEnv("APP_PORT", "8080"),
 		Host:            getEnv("APP_HOST", "localhost"),
+		LogLevel:        level,
 		ShutdownTimeout: timeout,
 	}
 

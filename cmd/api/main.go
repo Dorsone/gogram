@@ -52,13 +52,27 @@ func main() {
 	}
 }
 
-func run(log *slog.Logger) error {
+func run() error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+		Level: cfg.App.LogLevel,
+	}))
+
+	logger.Debug("debug message")
+	logger.Info("server started")
+	logger.Warn("something unusual")
+	logger.Error("database connection failed")
+
+
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
 	defer stop()
 
 	info := app.BuildInfo{

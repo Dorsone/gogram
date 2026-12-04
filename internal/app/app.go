@@ -61,3 +61,4 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 	log.Info("server stopped gracefully")
 	return nil
 }
+
