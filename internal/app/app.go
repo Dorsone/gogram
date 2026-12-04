@@ -11,6 +11,9 @@ import (
 	"github.com/dorsone/gogram/internal/platform/postgres"
 )
 
+
+
+
 func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	pool, err := postgres.Connect(ctx)
 	if err != nil {
@@ -53,3 +56,4 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	log.Info("server stopped gracefully")
 	return nil
 }
+
