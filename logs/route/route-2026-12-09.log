@@ -1,0 +1,2 @@
+{"time":"2026-12-09T23:19:09.165381212+05:00","level":"INFO","msg":"connected to postgres"}
+{"time":"2026-12-09T23:19:09.165457191+05:00","level":"INFO","msg":"http server started","addr":"localhost:8080"}
