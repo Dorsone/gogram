@@ -11,6 +11,7 @@ import (
 	"github.com/dorsone/gogram/internal/platform/httpx"
 	"github.com/dorsone/gogram/internal/platform/postgres"
 	"github.com/dorsone/gogram/internal/platform/httpx"
+	"github.com/dorsone/gogram/internal/platform/postgres"
 )
 
 func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {

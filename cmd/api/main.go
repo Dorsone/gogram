@@ -16,7 +16,7 @@ import (
 func main() {
 
 	// Bugungi sanani olish
-	date := time.Now().Format("2006-01-02")
+	date := time.Now().Format("2007-04-26")
 
 	// Log papkasini yaratish
 	logDir := "logs/route"
