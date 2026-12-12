@@ -2,18 +2,45 @@ package main
 
 import (
 	"context"
-	"fmt"
+	//"fmt"
+	"github.com/dorsone/gogram/internal/app"
+	"github.com/dorsone/gogram/internal/config"
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
-
-	"github.com/dorsone/gogram/internal/app"
-	"github.com/dorsone/gogram/internal/config"
+	"time"
 )
 
 func main() {
-	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+
+	// Bugungi sanani olish
+	date := time.Now().Format("2007-04-26")
+
+	// Log papkasini yaratish
+	logDir := "logs/route"
+
+	if err := os.MkdirAll(logDir, 0755); err != nil {
+		panic(err)
+	}
+
+	// Fayl nomini yaratish
+	logFile := filepath.Join(logDir, "route-"+date+".log")
+
+	// Log faylni ochish yoki yaratish
+	file, err := os.OpenFile(
+		logFile,
+		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
+		0644,
+	)
+	if err != nil {
+		panic(err)
+	}
+	defer file.Close()
+
+	// Logger
+	log := slog.New(slog.NewJSONHandler(file, nil))
 
 	if err := run(log); err != nil {
 		log.Error("application stopped with error", "err", err)
@@ -30,7 +57,7 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	fmt.Println("dasadsdasasd")
+	//fmt.Println("dasadsdasasd")
 	return app.Run(ctx, cfg, log)
 
 }

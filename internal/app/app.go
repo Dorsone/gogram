@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/dorsone/gogram/internal/config"
+	"github.com/dorsone/gogram/internal/platform/httpx"
 	"github.com/dorsone/gogram/internal/platform/postgres"
 )
 
@@ -25,7 +26,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 
 	srv := &http.Server{
 		Addr:              cfg.App.Host + ":" + cfg.App.Port,
-		Handler:           mux,
+		Handler:           httpx.Logging(log)(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
