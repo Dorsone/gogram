@@ -1,4 +1,5 @@
-CREATE TABLE user_blocks (
+CREATE TABLE user_blocks
+(
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     blocked_user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
