@@ -11,9 +11,10 @@ import (
 	"syscall"
 	"time"
 )
+
 var (
-    version   = "dev"
-    buildTime = "unknown"
+	version   = "dev"
+	buildTime = "unknown"
 )
 
 func main() {

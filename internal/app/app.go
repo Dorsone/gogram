@@ -11,6 +11,7 @@ import (
 	"github.com/dorsone/gogram/internal/platform/httpx"
 	"github.com/dorsone/gogram/internal/platform/postgres"
 )
+
 type BuildInfo struct {
 	Version   string
 	BuildTime string
