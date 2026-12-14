@@ -12,7 +12,12 @@ import (
 	"github.com/dorsone/gogram/internal/platform/postgres"
 )
 
-func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
+type BuildInfo struct {
+	Version   string
+	BuildTime string
+}
+
+func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildInfo) error {
 	pool, err := postgres.Connect(ctx)
 	if err != nil {
 		return err
@@ -24,6 +29,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 
 	mux.HandleFunc("GET /health/ready", readyHandler(pool))
 	mux.HandleFunc("GET /health/live", liveHandler)
+	mux.HandleFunc("GET /version", versionHandler(info))
 
 	srv := &http.Server{
 		Addr:              cfg.App.Host + ":" + cfg.App.Port,
