@@ -9,8 +9,8 @@ import (
 )
 
 type Config struct {
-	DB       *DB
-	App      *App
+	DB  *DB
+	App *App
 }
 
 type App struct {
@@ -28,8 +28,6 @@ type DB struct {
 	Password string
 	Username string
 }
-
-
 
 func Load() (*Config, error) {
 	var errs []error
