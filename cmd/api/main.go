@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	//"fmt"
 	"github.com/dorsone/gogram/internal/app"
 	"github.com/dorsone/gogram/internal/config"
 	"log/slog"
@@ -57,7 +56,6 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	//fmt.Println("dasadsdasasd")
 	return app.Run(ctx, cfg, log)
 
 }
