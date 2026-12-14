@@ -18,7 +18,7 @@ type BuildInfo struct {
 }
 
 func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildInfo) error {
-	pool, err := postgres.Connect(ctx)
+	pool, err := postgres.Connect(ctx, cfg.DB.DSN())
 	if err != nil {
 		return err
 	}

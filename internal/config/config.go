@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
+	"net/url"
 	"os"
 	"time"
 )
@@ -27,6 +29,18 @@ type DB struct {
 	Port     string
 	Password string
 	Username string
+}
+
+func (d *DB) DSN() string {
+	u := url.URL{
+		Scheme:   "postgres",
+		User:     url.UserPassword(d.Username, d.Password),
+		Host:     net.JoinHostPort(d.Host, d.Port),
+		Path:     "/" + d.Name,
+		RawQuery: "sslmode=disable",
+	}
+
+	return u.String()
 }
 
 func Load() (*Config, error) {
