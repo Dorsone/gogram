@@ -1,2 +1,1 @@
-ALTER TABLE users
-DROP COLUMN last_seen_privacy;
+ALTER TABLE users DROP COLUMN last_seen_privacy;
