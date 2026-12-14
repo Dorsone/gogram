@@ -1,6 +1,6 @@
 CREATE TABLE "users"
 (
-    "id"                integer UNIQUE PRIMARY KEY,
+    "id"                bigint UNIQUE PRIMARY KEY,
     "username"          varchar UNIQUE,
     "email"             varchar UNIQUE,
     "email_verified_at" timestamp,
