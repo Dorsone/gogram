@@ -2,14 +2,17 @@ package main
 
 import (
 	"context"
-	"github.com/dorsone/gogram/internal/app"
-	"github.com/dorsone/gogram/internal/config"
+	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"syscall"
 	"time"
+
+	"github.com/dorsone/gogram/internal/app"
+	"github.com/dorsone/gogram/internal/config"
 )
 
 var (
@@ -17,59 +20,46 @@ var (
 	buildTime = "unknown"
 )
 
+const logDir = "logs/route"
+
 func main() {
-
-	// Bugungi sanani olish
-	date := time.Now().Format("2007-04-26")
-
-	// Log papkasini yaratish
-	logDir := "logs/route"
-
-	if err := os.MkdirAll(logDir, 0755); err != nil {
-		panic(err)
-	}
-
-	// Fayl nomini yaratish
-	logFile := filepath.Join(logDir, "route-"+date+".log")
-
-	// Log faylni ochish yoki yaratish
-	file, err := os.OpenFile(
-		logFile,
-		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
-		0644,
-	)
-	if err != nil {
-		panic(err)
-	}
-	defer file.Close()
-
-	// Logger
-	log := slog.New(slog.NewJSONHandler(file, nil))
-
-	if err := run(log); err != nil {
-		log.Error("application stopped with error", "err", err)
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(log *slog.Logger) error {
+func run() error {
 	cfg, err := config.Load()
 	if err != nil {
+		return fmt.Errorf("load config: %w", err)
+	}
+
+	if err := os.MkdirAll(logDir, 0o755); err != nil {
 		return err
 	}
 
-	ctx, stop := signal.NotifyContext(
-		context.Background(),
-		os.Interrupt,
-		syscall.SIGTERM,
-	)
+	// ponytail: один файл на дату запуска, без ротации. Ротацию добавить, когда процесс будет жить дольше суток.
+	logFile := filepath.Join(logDir, "route-"+time.Now().Format(time.DateOnly)+".log")
+	file, err := os.OpenFile(logFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	log := slog.New(slog.NewJSONHandler(
+		io.MultiWriter(os.Stdout, file),
+		&slog.HandlerOptions{Level: cfg.App.LogLevel},
+	))
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	info := app.BuildInfo{
-		Version:   version,
-		BuildTime: buildTime,
+	info := app.BuildInfo{Version: version, BuildTime: buildTime}
+	if err := app.Run(ctx, cfg, log, info); err != nil {
+		log.Error("application stopped with error", "err", err)
+		return err
 	}
 
-	return app.Run(ctx, cfg, log, info)
-
+	return nil
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"time"
 
@@ -32,14 +33,17 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 	mux.HandleFunc("GET /version", versionHandler(info))
 
 	srv := &http.Server{
-		Addr:              cfg.App.Host + ":" + cfg.App.Port,
-		Handler:           httpx.Recover(log)(mux),
+		Addr:              net.JoinHostPort(cfg.App.Host, cfg.App.Port),
+		Handler:           httpx.Logging(log)(httpx.Recover(log)(mux)),
 		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
 	errCh := make(chan error, 1)
 	go func() {
-		log.Info("http server started", "addr", cfg.App.Host+":"+cfg.App.Port)
+		log.Info("http server started", "addr", srv.Addr)
 		if err := srv.ListenAndServe(); err != nil {
 			errCh <- err
 		}

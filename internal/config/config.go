@@ -11,8 +11,8 @@ import (
 )
 
 type Config struct {
-	DB  *DB
-	App *App
+	DB  DB
+	App App
 }
 
 type App struct {
@@ -31,7 +31,7 @@ type DB struct {
 	Username string
 }
 
-func (d *DB) DSN() string {
+func (d DB) DSN() string {
 	u := url.URL{
 		Scheme:   "postgres",
 		User:     url.UserPassword(d.Username, d.Password),
@@ -45,42 +45,37 @@ func (d *DB) DSN() string {
 
 func Load() (*Config, error) {
 	var errs []error
+
 	var level slog.Level
-
-	logLevel := getEnv("LOG_LEVEL", "info")
-
-	if err := level.UnmarshalText([]byte(logLevel)); err != nil {
+	if err := level.UnmarshalText([]byte(getEnv("LOG_LEVEL", "info"))); err != nil {
 		errs = append(errs, fmt.Errorf("invalid LOG_LEVEL: %w", err))
 	}
 
-	cfg := &Config{
-		DB: &DB{
+	timeout, err := time.ParseDuration(getEnv("APP_SHUTDOWN_TIMEOUT", "30s"))
+	if err != nil {
+		errs = append(errs, fmt.Errorf("invalid APP_SHUTDOWN_TIMEOUT: %w", err))
+	}
+
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+
+	return &Config{
+		DB: DB{
 			Name:     getEnv("DB_NAME", "postgres"),
 			Host:     getEnv("DB_HOST", "localhost"),
 			Port:     getEnv("DB_PORT", "5432"),
 			Password: getEnv("DB_PASSWORD", "password"),
 			Username: getEnv("DB_USERNAME", "user"),
 		},
-	}
-
-	timeout, err := time.ParseDuration(getEnv("APP_TIMEOUT_DURATION", "30s"))
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	cfg.App = &App{
-		Name:            getEnv("APP_NAME", "GoGram"),
-		Port:            getEnv("APP_PORT", "8080"),
-		Host:            getEnv("APP_HOST", "localhost"),
-		LogLevel:        level,
-		ShutdownTimeout: timeout,
-	}
-
-	if err := errors.Join(errs...); err != nil {
-		return &Config{}, err
-	}
-
-	return cfg, nil
+		App: App{
+			Name:            getEnv("APP_NAME", "GoGram"),
+			Port:            getEnv("APP_PORT", "8080"),
+			Host:            getEnv("APP_HOST", "localhost"),
+			LogLevel:        level,
+			ShutdownTimeout: timeout,
+		},
+	}, nil
 }
 
 func getEnv(key, fallback string) string {
