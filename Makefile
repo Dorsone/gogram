@@ -5,6 +5,10 @@ up:
 	docker compose --env-file .env -f deploy/docker-compose.yml up -d
 
 down:
+	docker compose --env-file .env -f deploy/docker-compose.yml down
+
+# удаляет volume с данными БД
+reset:
 	docker compose --env-file .env -f deploy/docker-compose.yml down -v
 
 db-up:

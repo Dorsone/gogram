@@ -20,7 +20,7 @@ var (
 func main() {
 
 	// Bugungi sanani olish
-	date := time.Now().Format("2007-04-26")
+	date := time.Now().Format(time.DateOnly)
 
 	// Log papkasini yaratish
 	logDir := "logs/route"
