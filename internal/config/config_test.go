@@ -8,7 +8,7 @@ import (
 
 func TestLoad(t *testing.T) {
 	t.Setenv("LOG_LEVEL", "debug")
-	t.Setenv("APP_TIMEOUT_DURATION", "15s")
+	t.Setenv("APP_SHUTDOWN_TIMEOUT", "15s")
 
 	cfg, err := Load()
 	if err != nil {
@@ -24,7 +24,7 @@ func TestLoad(t *testing.T) {
 
 func TestLoadInvalid(t *testing.T) {
 	t.Setenv("LOG_LEVEL", "loud")
-	t.Setenv("APP_TIMEOUT_DURATION", "ten")
+	t.Setenv("APP_SHUTDOWN_TIMEOUT", "ten")
 
 	if _, err := Load(); err == nil {
 		t.Fatal("Load: want error, got nil")
