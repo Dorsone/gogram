@@ -13,6 +13,8 @@ type User struct {
 }
 
 var (
-	ErrEmailTaken = errors.New("email already registered")
-	ErrInvalidEmail = errors.New("invalid email")
+	ErrEmailTaken      = errors.New("email already registered")
+	ErrInvalidEmail    = errors.New("invalid email")
+	ErrInvalidName     = errors.New("invalid name")
+	ErrInvalidPassword = errors.New("password must be 8-72 bytes")
 )

@@ -9,8 +9,10 @@ import (
 	"time"
 
 	"github.com/dorsone/gogram/internal/config"
+	"github.com/dorsone/gogram/internal/db"
 	"github.com/dorsone/gogram/internal/platform/httpx"
 	"github.com/dorsone/gogram/internal/platform/postgres"
+	"github.com/dorsone/gogram/internal/user"
 )
 
 type BuildInfo struct {
@@ -26,11 +28,20 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 	defer pool.Close()
 	log.Info("connected to postgres")
 
+	userHandler := user.NewHandler(
+		user.NewService(
+			user.NewRepository(db.New(pool)),
+		),
+		log,
+	)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health/ready", readyHandler(pool))
 	mux.HandleFunc("GET /health/live", liveHandler)
 	mux.HandleFunc("GET /version", versionHandler(info))
+
+	mux.HandleFunc("POST /auth/register", userHandler.Register)
 
 	srv := &http.Server{
 		Addr:              net.JoinHostPort(cfg.App.Host, cfg.App.Port),
