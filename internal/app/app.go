@@ -15,6 +15,10 @@ import (
 	"github.com/dorsone/gogram/internal/user"
 )
 
+
+// Input Email -> Server send OTP -> Input OTP -> password create -> profile
+
+
 type BuildInfo struct {
 	Version   string
 	BuildTime string
