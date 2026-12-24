@@ -7,23 +7,30 @@ import (
 	"github.com/dorsone/gogram/internal/user"
 )
 
-type codeIssuer interface {
+type codeStore interface {
 	Issue(ctx context.Context, email string) (string, error)
+	Verify(ctx context.Context, email, code string) error
 }
 
 type mailer interface {
 	Send(to, subject, body string) error
 }
 
-type Service struct {
-	codes codeIssuer
-	mail mailer
+type userStore interface {
+	ExistsByEmail(ctx context.Context, email string) (bool, error)
 }
 
-func NewService(codes codeIssuer, mail mailer) *Service {
+type Service struct {
+	codes codeStore
+	mail  mailer
+	users userStore
+}
+
+func NewService(codes codeStore, mail mailer, users userStore) *Service {
 	return &Service{
 		codes: codes,
-		mail: mail,
+		mail:  mail,
+		users: users,
 	}
 }
 
@@ -44,4 +51,22 @@ func (s *Service) StartEmail(ctx context.Context, rawEmail string) error {
 	}
 
 	return nil
+}
+
+func (s *Service) VerifyEmail(ctx context.Context, rawEmail, code string) (string, bool, error) {
+	email, err := user.NormalizeEmail(rawEmail)
+	if err != nil {
+		return "", false, err
+	}
+
+	if err := s.codes.Verify(ctx, email, code); err != nil {
+		return "", false, err
+	}
+
+	registered, err := s.users.ExistsByEmail(ctx, email)
+	if err != nil {
+		return "", false, err
+	}
+
+	return email, registered, nil
 }

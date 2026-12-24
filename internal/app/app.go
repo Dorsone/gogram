@@ -42,15 +42,12 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 	defer rdb.Close()
 	log.Info("connected to redis")
 
-	userHandler := user.NewHandler(
-		user.NewService(
-			user.NewRepository(db.New(pool)),
-		),
-		log,
-	)
+	userRepo := user.NewRepository(db.New(pool))
+
+	userHandler := user.NewHandler(user.NewService(userRepo), log)
 
 	authHandler := auth.NewHandler(
-		auth.NewService(otp.NewStore(rdb), mail.NewSMTP(cfg.Mail.SMTPAddr, cfg.Mail.From)),
+		auth.NewService(otp.NewStore(rdb), mail.NewSMTP(cfg.Mail.SMTPAddr, cfg.Mail.From), userRepo),
 		log,
 	)
 
@@ -62,6 +59,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 
 	mux.HandleFunc("POST /auth/register", userHandler.Register)
 	mux.HandleFunc("POST /auth/email/start", authHandler.StartEmail)
+	mux.HandleFunc("POST /auth/email/verify", authHandler.VerifyEmail)
 
 	srv := &http.Server{
 		Addr:              net.JoinHostPort(cfg.App.Host, cfg.App.Port),
