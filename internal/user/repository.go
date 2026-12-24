@@ -41,3 +41,12 @@ func (r *Repository) Create(ctx context.Context, email string, name string, pass
 
 	return User{ID: row.ID, Email: row.Email, Name: row.Name.String, CreatedAt: row.CreatedAt}, nil
 }
+
+func (r *Repository) ExistsByEmail(ctx context.Context, email string) (bool, error) {
+	exists, err := r.q.UserExistsByEmail(ctx, email)
+	if err != nil {
+		return false, fmt.Errorf("check user email: %w", err)
+	}
+
+	return exists, nil
+}
