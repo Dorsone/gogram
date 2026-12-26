@@ -10,17 +10,14 @@ import (
 
 	"github.com/dorsone/gogram/internal/auth"
 	"github.com/dorsone/gogram/internal/config"
-	"github.com/dorsone/gogram/internal/db"
 	"github.com/dorsone/gogram/internal/otp"
 	"github.com/dorsone/gogram/internal/platform/httpx"
 	"github.com/dorsone/gogram/internal/platform/mail"
 	"github.com/dorsone/gogram/internal/platform/postgres"
 	"github.com/dorsone/gogram/internal/platform/redis"
-	"github.com/dorsone/gogram/internal/user"
 )
 
 // Input Email -> Server send OTP -> Input OTP -> password create -> profile
-
 
 type BuildInfo struct {
 	Version   string
@@ -42,13 +39,6 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 	defer rdb.Close()
 	log.Info("connected to redis")
 
-	userHandler := user.NewHandler(
-		user.NewService(
-			user.NewRepository(db.New(pool)),
-		),
-		log,
-	)
-
 	authHandler := auth.NewHandler(
 		auth.NewService(otp.NewStore(rdb), mail.NewSMTP(cfg.Mail.SMTPAddr, cfg.Mail.From)),
 		log,
@@ -60,7 +50,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 	mux.HandleFunc("GET /health/live", liveHandler)
 	mux.HandleFunc("GET /version", versionHandler(info))
 
-	mux.HandleFunc("POST /auth/register", userHandler.Register)
+	// POST /auth/register подключить вместе с проверкой OTP, иначе можно занять чужой email
 	mux.HandleFunc("POST /auth/email/start", authHandler.StartEmail)
 
 	srv := &http.Server{

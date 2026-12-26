@@ -11,10 +11,10 @@ import (
 )
 
 type Config struct {
-	DB  DB
-	App App
+	DB    DB
+	App   App
 	Redis Redis
-	Mail Mail
+	Mail  Mail
 }
 
 type Redis struct {
@@ -23,7 +23,7 @@ type Redis struct {
 
 type Mail struct {
 	SMTPAddr string
-	From string
+	From     string
 }
 
 type App struct {
@@ -91,7 +91,7 @@ func Load() (*Config, error) {
 		},
 		Mail: Mail{
 			SMTPAddr: getEnv("SMTP_ADDR", "localhost:1025"),
-			From: getEnv("MAIL_FROM", "no-reply@gogram.local"),
+			From:     getEnv("MAIL_FROM", "no-reply@gogram.local"),
 		},
 	}, nil
 }

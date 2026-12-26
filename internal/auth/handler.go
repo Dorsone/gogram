@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 
 	"github.com/dorsone/gogram/internal/otp"
@@ -34,7 +35,13 @@ func (h *Handler) StartEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.svc.StartEmail(r.Context(), in.Email)
+	// ponytail: за прокси тут будет адрес прокси, тогда брать IP из доверенного заголовка
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		ip = r.RemoteAddr
+	}
+
+	err = h.svc.StartEmail(r.Context(), in.Email, ip)
 	switch {
 	case err == nil:
 		w.WriteHeader(http.StatusAccepted)
@@ -44,7 +51,7 @@ func (h *Handler) StartEmail(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Retry-After", "60")
 		writeError(w, http.StatusTooManyRequests, "too_many_requests")
 	default:
-		h.log.Error("register user", "err", err)
+		h.log.Error("start email", "err", err)
 		writeError(w, http.StatusInternalServerError, "internal_error")
 	}
 }

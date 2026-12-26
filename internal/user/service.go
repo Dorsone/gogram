@@ -44,7 +44,7 @@ func (s *Service) Register(ctx context.Context, in RegisterInput) (User, error) 
 		return User{}, ErrInvalidPassword
 	}
 
-	hash, err := bcrypt.GenerateFromPassword([]byte(in.Password), bcrypt.MinCost)
+	hash, err := bcrypt.GenerateFromPassword([]byte(in.Password), bcrypt.DefaultCost)
 
 	if err != nil {
 		return User{}, fmt.Errorf("hash password: %w", err)
