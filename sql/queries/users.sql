@@ -1,4 +1,7 @@
 -- name: CreateUser :one
-INSERT INTO users(email, name, password_hash)
-VALUES ($1, $2, $3)
+INSERT INTO users(email, name, password_hash, email_verified_at)
+VALUES ($1, $2, $3, now())
 RETURNING id, email, name, created_at;
+
+-- name: UserExistsByEmail :one
+SELECT EXISTS (SELECT 1 FROM users WHERE email = $1);

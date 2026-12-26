@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/base64"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -18,6 +19,7 @@ const (
 	codeTTL     = 5 * time.Minute
 	cooldown    = 60 * time.Second
 	maxAttempts = 5
+	verifiedTTL = 15 * time.Minute
 
 	ipLimit  = 5
 	ipWindow = 60 * time.Second
@@ -27,6 +29,7 @@ var (
 	ErrTooSoon         = errors.New("code requested too often")
 	ErrInvalidCode     = errors.New("invalid or expired code")
 	ErrTooManyAttempts = errors.New("too many attempts")
+	ErrInvalidToken = errors.New("invalid or expired verification token")
 )
 
 type Store struct {
@@ -92,7 +95,7 @@ func (s *Store) saveNewCode(ctx context.Context, email string) (string, error) {
 	}
 
 	_, err = s.rdb.TxPipelined(ctx, func(p redis.Pipeliner) error {
-		p.Set(ctx, codeKey(email), hashCode(code), codeTTL)
+		p.Set(ctx, codeKey(email), hash(code), codeTTL)
 		p.Del(ctx, attemptsKey(email))
 		return nil
 	})
@@ -125,7 +128,7 @@ func (s *Store) Verify(ctx context.Context, email, code string) error {
 		return fmt.Errorf("get code: %w", err)
 	}
 
-	if subtle.ConstantTimeCompare([]byte(stored), []byte(hashCode(code))) != 1 {
+	if subtle.ConstantTimeCompare([]byte(stored), []byte(hash(code))) != 1 {
 		return ErrInvalidCode
 	}
 
@@ -141,7 +144,37 @@ func (s *Store) Verify(ctx context.Context, email, code string) error {
 	return nil
 }
 
-func hashCode(code string) string {
+func (s *Store) IssueVerificationToken(ctx context.Context, email string) (string, error) {
+	b := make([]byte, 32)
+
+	if _, err := rand.Read(b); err != nil {
+		return "", fmt.Errorf("generate token: %w", err)
+	}
+
+	token := base64.RawURLEncoding.EncodeToString(b)
+
+	if err := s.rdb.Set(ctx, verifiedKey(token), email, verifiedTTL).Err(); err != nil {
+		return "", fmt.Errorf("save token: %w", err)
+	}
+
+	return token, nil
+}
+
+func (s *Store) ConsumeVerifiedToken(ctx context.Context, token string) (string, error) {
+	email, err := s.rdb.GetDel(ctx, verifiedKey(token)).Result()
+
+	if errors.Is(err, redis.Nil) {
+		return "", ErrInvalidToken
+	}
+
+	if err != nil {
+		return "", fmt.Errorf("consume token: %w", err)
+	}
+
+	return email, nil
+}
+
+func hash(code string) string {
 	sum := sha256.Sum256([]byte(code))
 	return hex.EncodeToString(sum[:])
 }
@@ -157,6 +190,10 @@ func generateCode() (string, error) {
 
 func codeKey(email string) string {
 	return "otp:code:" + email
+}
+
+func verifiedKey(token string) string {
+	return "otp:verified:" + hash(token)
 }
 
 func attemptsKey(email string) string {
