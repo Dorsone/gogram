@@ -43,6 +43,40 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateU
 	return i, err
 }
 
+const searchUsers = `-- name: SearchUsers :many
+SELECT id, name, username
+FROM users
+WHERE username ILIKE $1::text || '%'
+ORDER BY username
+LIMIT 20
+`
+
+type SearchUsersRow struct {
+	ID       int64
+	Name     pgtype.Text
+	Username pgtype.Text
+}
+
+func (q *Queries) SearchUsers(ctx context.Context, search string) ([]SearchUsersRow, error) {
+	rows, err := q.db.Query(ctx, searchUsers, search)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SearchUsersRow
+	for rows.Next() {
+		var i SearchUsersRow
+		if err := rows.Scan(&i.ID, &i.Name, &i.Username); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const userExistsByEmail = `-- name: UserExistsByEmail :one
 SELECT EXISTS (SELECT 1 FROM users WHERE email = $1)
 `
