@@ -49,5 +49,5 @@ func (s *Service) OpenPrivate(ctx context.Context, userID, otherUserID int64) (c
 		}
 		return chatID, true, nil
 	}
-	return 0, false, fmt.Errorf("create chat: %w", err)
+	return 0, false, fmt.Errorf("find chat: %w", err)
 }
