@@ -12,6 +12,12 @@ type User struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+type UserSummary struct {
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Username string `json:"username"`
+}
+
 var (
 	ErrEmailTaken      = errors.New("email already registered")
 	ErrInvalidEmail    = errors.New("invalid email")

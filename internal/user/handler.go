@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/dorsone/gogram/internal/platform/httpx"
 )
@@ -45,4 +46,20 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		h.log.Error("register user", "err", err)
 		httpx.WriteError(w, http.StatusInternalServerError, "internal_error")
 	}
+}
+
+func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
+	search := r.URL.Query().Get("search")
+	search = strings.TrimSpace(search)
+	if search == "" {
+		httpx.WriteError(w, http.StatusBadRequest, "empty_search")
+		return
+	}
+	users, err := h.svc.Search(r.Context(), search)
+	if err != nil {
+		h.log.Error("search user", "err", err)
+		httpx.WriteError(w, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	httpx.WriteJSON(w, http.StatusOK, users)
 }

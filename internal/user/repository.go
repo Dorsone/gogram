@@ -45,3 +45,19 @@ func (r *Repository) Create(ctx context.Context, email string, name string, pass
 func (r *Repository) ExistsByEmail(ctx context.Context, email string) (bool, error) {
 	return r.q.UserExistsByEmail(ctx, email)
 }
+
+func (r *Repository) Search(ctx context.Context, search string) ([]UserSummary, error) {
+	rows, err := r.q.SearchUsers(ctx, search)
+	if err != nil {
+		return nil, fmt.Errorf("search users: %w", err)
+	}
+	items := make([]UserSummary, 0, len(rows))
+	for _, val := range rows {
+		items = append(items, UserSummary{
+			ID:       val.ID,
+			Name:     val.Name.String,
+			Username: val.Username.String,
+		})
+	}
+	return items, nil
+}

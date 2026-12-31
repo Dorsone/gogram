@@ -17,6 +17,7 @@ type RegisterInput struct {
 
 type store interface {
 	Create(ctx context.Context, email string, name string, passwordHash string) (User, error)
+	Search(ctx context.Context, search string) ([]UserSummary, error)
 }
 
 type tokenConsumer interface {
@@ -55,4 +56,8 @@ func (s *Service) Register(ctx context.Context, in RegisterInput) (User, error) 
 	}
 
 	return s.store.Create(ctx, email, name, string(hash))
+}
+
+func (s *Service) Search(ctx context.Context, search string) ([]UserSummary, error) {
+	return s.store.Search(ctx, search)
 }

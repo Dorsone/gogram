@@ -60,6 +60,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 	mux.HandleFunc("POST /auth/email/start", authHandler.StartEmail)
 	mux.HandleFunc("POST /auth/email/verify", authHandler.VerifyEmail)
 	mux.HandleFunc("POST /auth/register", userHandler.Register)
+	mux.HandleFunc("GET /users", userHandler.Search)
 
 	srv := &http.Server{
 		Addr:              net.JoinHostPort(cfg.App.Host, cfg.App.Port),
