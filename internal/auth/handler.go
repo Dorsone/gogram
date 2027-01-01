@@ -47,7 +47,7 @@ func (h *Handler) StartEmail(w http.ResponseWriter, r *http.Request) {
 
 type verifyEmailInput struct {
 	Email string `json:"email"`
-	Code string `json:"code"`
+	Code  string `json:"code"`
 }
 
 func (h *Handler) VerifyEmail(w http.ResponseWriter, r *http.Request) {
@@ -55,7 +55,6 @@ func (h *Handler) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 	if err := httpx.DecodeJSON(w, r, &in); err != nil {
 		return
 	}
-
 
 	res, err := h.svc.VerifyEmail(r.Context(), in.Email, in.Code, getCurrentIp(r))
 	if err != nil {
@@ -65,7 +64,6 @@ func (h *Handler) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 
 	httpx.WriteJSON(w, http.StatusOK, res)
 }
-
 func (h *Handler) writeError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, user.ErrInvalidEmail):

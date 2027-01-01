@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/dorsone/gogram/internal/auth"
+	"github.com/dorsone/gogram/internal/chat"
 	"github.com/dorsone/gogram/internal/config"
 	"github.com/dorsone/gogram/internal/db"
 	"github.com/dorsone/gogram/internal/otp"
@@ -51,6 +52,9 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 		log,
 	)
 
+	chatRepo := chat.NewRepository(pool)
+	chatHandler := chat.NewHandler(chatRepo)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health/ready", readyHandler(pool))
@@ -59,6 +63,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, info BuildIn
 
 	mux.HandleFunc("POST /auth/email/start", authHandler.StartEmail)
 	mux.HandleFunc("POST /auth/email/verify", authHandler.VerifyEmail)
+	mux.HandleFunc("POST /chats/private", auth.RequireJWT([]byte(cfg.JWTSecret), chatHandler.OpenPrivate))
 	mux.HandleFunc("POST /auth/register", userHandler.Register)
 
 	srv := &http.Server{

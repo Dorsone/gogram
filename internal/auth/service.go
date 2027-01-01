@@ -59,7 +59,7 @@ func (s *Service) StartEmail(ctx context.Context, rawEmail, ip string) error {
 }
 
 type VerifyResult struct {
-	Registered bool `json:"registered"`
+	Registered        bool   `json:"registered"`
 	VerificationToken string `json:"verification_toekn,omitempty"`
 }
 
@@ -89,11 +89,3 @@ func (s *Service) VerifyEmail(ctx context.Context, rawEmail, code, ip string) (V
 
 	return VerifyResult{VerificationToken: token}, nil
 }
-
-
-
-
-
-
-
-

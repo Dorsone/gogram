@@ -11,10 +11,11 @@ import (
 )
 
 type Config struct {
-	DB    DB
-	App   App
-	Redis Redis
-	Mail  Mail
+	DB        DB
+	App       App
+	Redis     Redis
+	Mail      Mail
+	JWTSecret string
 }
 
 type Redis struct {
@@ -56,7 +57,6 @@ func (d DB) DSN() string {
 
 func Load() (*Config, error) {
 	var errs []error
-
 	var level slog.Level
 	if err := level.UnmarshalText([]byte(getEnv("LOG_LEVEL", "info"))); err != nil {
 		errs = append(errs, fmt.Errorf("invalid LOG_LEVEL: %w", err))
@@ -93,7 +93,10 @@ func Load() (*Config, error) {
 			SMTPAddr: getEnv("SMTP_ADDR", "localhost:1025"),
 			From:     getEnv("MAIL_FROM", "no-reply@gogram.local"),
 		},
+
+		JWTSecret: getEnv("JWT_SECRET", ""),
 	}, nil
+
 }
 
 func getEnv(key, fallback string) string {
