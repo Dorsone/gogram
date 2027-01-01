@@ -46,3 +46,30 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, http.StatusInternalServerError, "internal_error")
 	}
 }
+func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query().Get("search")
+
+	items, err := h.svc.Search(r.Context(), query)
+	if err != nil {
+		h.log.Error("search users", "err", err)
+		httpx.WriteError(w, http.StatusInternalServerError, "internal_error")
+		return
+	}
+
+	httpx.WriteJSON(w, http.StatusOK, items)
+}
+
+func (h *Handler) GetByUsername(w http.ResponseWriter, r *http.Request) {
+	username := r.PathValue("username")
+
+	profile, err := h.svc.GetByUsername(r.Context(), username)
+	switch {
+	case err == nil:
+		httpx.WriteJSON(w, http.StatusOK, profile)
+	case errors.Is(err, ErrUserNotFound):
+		httpx.WriteError(w, http.StatusNotFound, "user_not_found")
+	default:
+		h.log.Error("get user by username", "err", err)
+		httpx.WriteError(w, http.StatusInternalServerError, "internal_error")
+	}
+}
